@@ -184,7 +184,13 @@ export default function App() {
             if (!start) return
             const touch = event.changedTouches[0]
             const dy = touch.clientY - start.y
-            if (Math.abs(dy) < 32 || Math.abs(dy) < Math.abs(touch.clientX - start.x) * 1.2) return
+            const dx = touch.clientX - start.x
+            if (Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+              suppressTap.current = true
+              selectScene(sceneIndex + (dx < 0 ? 1 : -1))
+              return
+            }
+            if (Math.abs(dy) < 32 || Math.abs(dy) < Math.abs(dx) * 1.2) return
             suppressTap.current = true
             if (dy < 0 || start.canCollapse) setSheetOpen(dy < 0)
           }}
@@ -209,16 +215,20 @@ export default function App() {
           </div>
           <nav className="mobile-nav" aria-label="Animace času">
             <ol>
-              {scenes.map((item, index) => (
-                <li key={item.id}>
+              {[-2, -1, 0, 1, 2].map(offset => {
+                const index = (sceneIndex + offset + scenes.length) % scenes.length
+                const item = scenes[index]
+                return (
+                <li key={item.id} data-distance={Math.abs(offset)} style={{ transform: `translateX(${offset * 100}%)` }}>
                   <button onPointerDown={event => event.stopPropagation()}
                     className={index === sceneIndex ? 'is-active' : ''}
                     onClick={() => selectScene(index)}
                     aria-current={index === sceneIndex ? 'step' : undefined}
                     aria-label={`${item.index}. ${item.title}`}
-                  />
+                  >{item.index}</button>
                 </li>
-              ))}
+                )
+              })}
             </ol>
           </nav>
         </section>
